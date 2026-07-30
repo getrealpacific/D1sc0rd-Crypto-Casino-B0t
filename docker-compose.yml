@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: casino_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: casino
+      POSTGRES_PASSWORD: securepassword
+      POSTGRES_DB: casino_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./bot/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U casino -d casino_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Casino Bot ──────────────────────────────────────────────────────────────
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: casino_bot
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://casino:securepassword@postgres:5432/casino_db
+    volumes:
+      - ./logs:/app/logs
+    working_dir: /app/bot
+
+volumes:
+  pgdata:
+    driver: local

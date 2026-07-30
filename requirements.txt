@@ -1,0 +1,16 @@
+# ── Discord ────────────────────────────────────────────────────────────────────
+discord.py>=2.3.2
+
+# ── Database ───────────────────────────────────────────────────────────────────
+asyncpg>=0.29.0
+
+# ── HTTP client ────────────────────────────────────────────────────────────────
+aiohttp>=3.9.0
+
+# ── Environment ────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+
+# ── Optional: install for production-grade crypto signing ─────────────────────
+# solders>=0.18.0         # Solana transaction signing
+# python-bitcoinlib       # Full BTC raw TX support
+# PyNaCl>=1.5.0           # Fast Ed25519 (replaces pure-Python fallback)
